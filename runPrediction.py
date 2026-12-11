@@ -1,14 +1,11 @@
 import subprocess
+from pathlib import Path
 '''
 This Python utility runs prediction on the testing data.
 '''
 
-# Store the command directly as a string
-import subprocess
-
+file_loc = ['windows', 'ICT68']
 def run_prediction(n = 0):
-  file_loc = ['ICT68', 'windows']
-
   powershell_cmd = rf"""
   sleap predict `
     --gui `
@@ -33,6 +30,13 @@ def run_prediction(n = 0):
   return powershell_cmd, run_result_cmd
 
 # Execute via PowerShell
-powershell_cmd, run_result_cmd = run_prediction(1)
-subprocess.run(["powershell", "-Command", powershell_cmd], check=True)
-subprocess.run(["powershell", "-Command", run_result_cmd], check=True)
+for n in range(len(file_loc)):
+  file_path = Path(f'C:/Users/{file_loc[n]}')
+  print('Running prediction for:', file_path)
+  if file_path.exists():
+      powershell_cmd, run_result_cmd = run_prediction(n)
+
+      subprocess.run(["powershell", "-Command", powershell_cmd], check=True)
+      subprocess.run(["powershell", "-Command", run_result_cmd], check=True)
+  else:
+      print(f"Path does not exist: {file_path}\n============================\n")

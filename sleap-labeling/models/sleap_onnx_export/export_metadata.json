@@ -1,0 +1,36 @@
+{
+  "anchor_part": "torso",
+  "backbone": "centroid:unet;centered_instance:unet",
+  "checkpoint_path": "centroid:C:\\Users\\ICT68\\Documents\\GitHub\\Automated-Motor-Activity-Assessment-in-Rats-via-Computer-Vision-Based-Object-Tracking\\sleap-labeling\\models\\260924_154748.centroid.n=409\\best.ckpt;centered_instance:C:\\Users\\ICT68\\Documents\\GitHub\\Automated-Motor-Activity-Assessment-in-Rats-via-Computer-Vision-Based-Object-Tracking\\sleap-labeling\\models\\260924_224711.centered_instance.n=409\\best.ckpt",
+  "class_names": null,
+  "crop_size": [
+    784,
+    784
+  ],
+  "edge_inds": [],
+  "export_format": "onnx",
+  "export_timestamp": "2026-12-11T11:23:59.802892",
+  "input_channels": 3,
+  "input_dtype": "uint8",
+  "input_scale": 0.25,
+  "max_batch_size": 8,
+  "max_instances": 20,
+  "max_peaks_per_node": null,
+  "model_name": "260924_154748.centroid.n=409+260924_224711.centered_instance.n=409",
+  "model_type": "topdown",
+  "n_classes": null,
+  "n_edges": 0,
+  "n_nodes": 3,
+  "node_names": [
+    "head",
+    "torso",
+    "tail_base"
+  ],
+  "normalization": "0_to_1",
+  "output_stride": 4,
+  "peak_threshold": 0.2,
+  "precision": "fp32",
+  "sleap_nn_version": "0.3.3",
+  "training_config_embedded": true,
+  "training_config_hash": "centroid:ad448d52a9926c87ddec406c1582b6555770939ebc69185ea9ca9864df554537;centered_instance:6a4fe5ce0f1b9356078d68404908138a45f89d3f6dedffa60858921d359601dd"
+}
