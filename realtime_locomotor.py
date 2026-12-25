@@ -11,6 +11,8 @@ import torch
 from gridCoordinates import Grid
 from locomotorCounter import LocomotorCounter, SingleMarkpointCounter
 
+WINDOW_NAME = "Real-Time Locomotor Counter"
+
 TRACK_COLORS = [
     (255, 0, 0),      # Blue
     (0, 255, 0),      # Green
@@ -267,6 +269,32 @@ def coords_to_body_grids(coords: dict, grid: Grid) -> dict:
     }
 
 
+def _fit_frame_to_window(frame: np.ndarray, window_name: str) -> np.ndarray:
+    """Letterbox the frame to the current window size so resizing never stretches the arena."""
+    try:
+        _, _, win_w, win_h = cv2.getWindowImageRect(window_name)
+    except cv2.error:
+        return frame
+
+    if win_w <= 1 or win_h <= 1:
+        return frame
+
+    src_h, src_w = frame.shape[:2]
+    scale = min(win_w / src_w, win_h / src_h)
+    new_w = max(1, int(round(src_w * scale)))
+    new_h = max(1, int(round(src_h * scale)))
+
+    resized = cv2.resize(frame, (new_w, new_h), interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
+    if new_w == win_w and new_h == win_h:
+        return resized
+
+    canvas = np.zeros((win_h, win_w, 3), dtype=frame.dtype)
+    pad_x = (win_w - new_w) // 2
+    pad_y = (win_h - new_h) // 2
+    canvas[pad_y:pad_y + new_h, pad_x:pad_x + new_w] = resized
+    return canvas
+
+
 def main():
     parser = argparse.ArgumentParser(description="Real-time SLEAP locomotor step counter")
     parser.add_argument("--config", default="data.json")
@@ -274,6 +302,8 @@ def main():
     parser.add_argument("--device", default=None, help="e.g. auto, cuda:0, or cpu")
     parser.add_argument("--arena", nargs=4, type=int, metavar=("X1", "Y1", "X2", "Y2"))
     parser.add_argument("--calibrate", action="store_true", help="Click 4 arena corners and save to config")
+    parser.add_argument("--window-size", nargs=2, type=int, metavar=("W", "H"), help="Initial display window size")
+    parser.add_argument("--scale", type=float, default=None, help="Initial window scale relative to frame (e.g. 0.75)")
     parser.add_argument("--save-csv", default="realtime_step_log.csv")
     parser.add_argument("--dry-run", action="store_true", help="Test loop/grid/CSV without SLEAP model")
     args = parser.parse_args()
@@ -302,6 +332,13 @@ def main():
     grid = build_grid(config, cap, arena_override)
     adapter = None if args.dry_run else SleapRealtimeAdapter(config, body_parts, args.device)
 
+    cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+    window_initialized = False
+    if args.window_size:
+        win_w, win_h = max(160, args.window_size[0]), max(120, args.window_size[1])
+        cv2.resizeWindow(WINDOW_NAME, win_w, win_h)
+        window_initialized = True
+
     counters = {}
     track_colors = {}
     csv_rows = []
@@ -317,6 +354,11 @@ def main():
                 ret, frame = cap.read()
             if not ret:
                 break
+
+            if not window_initialized and args.scale is not None and args.scale > 0:
+                src_h, src_w = frame.shape[:2]
+                cv2.resizeWindow(WINDOW_NAME, max(160, int(src_w * args.scale)), max(120, int(src_h * args.scale)))
+                window_initialized = True
 
             draw_grid_overlay(frame, grid, rows=grid_rows, cols=grid_cols)
 
@@ -368,7 +410,8 @@ def main():
                 cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2, cv2.LINE_AA
             )
 
-            cv2.imshow("Real-Time Locomotor Counter", frame)
+            display_frame = _fit_frame_to_window(frame, WINDOW_NAME)
+            cv2.imshow(WINDOW_NAME, display_frame)
             if cv2.waitKey(1) & 0xFF == ord("q"):
                 break
             frame_idx += 1
