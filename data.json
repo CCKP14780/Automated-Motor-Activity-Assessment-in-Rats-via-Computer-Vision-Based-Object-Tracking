@@ -1,20 +1,38 @@
 {
-    "PATH": "sleap-labeling\\",
-    "OUTPUT": "output_grid_overlay",
-    "ARENA_REFERENCE": "torso",
-    "VIDEO": "datasets\\test\\M15.mov",
-    "INPUT_CSV": "predictions\\M15.n409.rgb.predictions.000_M15.analysis.csv",
-    "COUNTING_MODE": "single",
-    "MARKPOINT": "torso",
-    "BODY_PARTS": {
-        "head": 1.0,
-        "torso": 1.5,
-        "tail_base": 0.6
-    },
-    "GRID_ROW": 3,
-    "GRID_COLUMN": 5,
-    "START_FRAME": 0,
-    "END_FRAME": 1410,
-    "THRESHOLD": 2.1,
-    "CONFIRM_FRAMES": 2
+  "PATH": "sleap-labeling\\",
+  "OUTPUT": "output_grid_overlay",
+  "ARENA_REFERENCE": "torso",
+  "VIDEO": "datasets\\test\\M15.mov",
+  "INPUT_CSV": "predictions\\M15.n409.rgb.predictions.000_M15.analysis.csv",
+  "COUNTING_MODE": "single",
+  "MARKPOINT": "torso",
+  "BODY_PARTS": {
+    "head": 1.0,
+    "torso": 1.5,
+    "tail_base": 0.6
+  },
+  "GRID_ROW": 4,
+  "GRID_COLUMN": 6,
+  "START_FRAME": 0,
+  "END_FRAME": 1410,
+  "THRESHOLD": 2.1,
+  "CONFIRM_FRAMES": 2,
+  "ARENA_BOUNDS": [
+    284,
+    92,
+    1623,
+    976
+  ],
+  "MODEL_PATHS": [
+    "sleap-labeling\\models\\260924_154748.centroid.n=409\\best.ckpt",
+    "sleap-labeling\\models\\260924_224711.centered_instance.n=409\\best.ckpt"
+  ],
+  "EXPORT_DIR": null,
+  "RUNTIME": "onnx",
+  "DEVICE": "auto",
+  "BODY_PART_NAMES": [
+    "head",
+    "torso",
+    "tail_base"
+  ]
 }
